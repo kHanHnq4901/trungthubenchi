@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Trung Thu</title>
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      overflow: hidden;
+      font-family: 'Poppins', sans-serif;
+      background: black;
+    }
+
+    /* Màn hình chờ */
+    #startScreen {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: radial-gradient(circle at center, #000000, #0d1b2a);
+      display: flex; justify-content: center; align-items: center;
+      color: white; font-size: 28px; cursor: pointer;
+      z-index: 9999; text-align: center;
+    }
+
+    /* Màn hình chính */
+    #mainScreen {
+      display: none;
+      width: 100%; height: 100%;
+      background: radial-gradient(circle at bottom, #0d1b2a, #000000);
+      position: relative; overflow: hidden;
+    }
+
+    /* Sao */
+    .star {
+      position: absolute;
+      background: white;
+      border-radius: 50%;
+      opacity: 0.8;
+    }
+
+    /* Đèn lồng */
+    .lantern {
+      position: absolute;
+      width: 45px; height: 60px;
+      background: radial-gradient(circle at center, #ffeb99, #ff9900);
+      border-radius: 60% 60% 45% 45%;
+      box-shadow: 0 0 30px rgba(255, 150, 0, 0.9);
+      animation: floatUp linear infinite;
+      z-index: 3; cursor: pointer;
+    }
+    .lantern::after {
+      content: "";
+      position: absolute; bottom: -18px; left: 50%;
+      width: 2px; height: 18px;
+      background: #ff3300;
+      transform: translateX(-50%);
+      box-shadow: -6px 4px 0 #ff3300, 6px 4px 0 #ff3300,
+                  -3px 10px 0 #cc0000, 3px 10px 0 #cc0000;
+    }
+    @keyframes floatUp {
+      0%   { transform: translateY(100vh) scale(1); opacity: 1; }
+      80%  { opacity: 1; }
+      100% { transform: translateY(-200px) scale(1.1); opacity: 0; }
+    }
+
+    /* Mặt trăng */
+    .moon {
+      position: absolute;
+      top: 80px; right: 120px;
+      width: 100px; height: 100px;
+      background: radial-gradient(circle, #ffffff, #dddddd);
+      border-radius: 50%;
+      box-shadow: 0 0 30px rgba(255, 247, 200, 0.8);
+      z-index: 3;
+      cursor: pointer;
+      animation: glow 3s infinite alternate;
+    }
+    @keyframes glow {
+      from { box-shadow: 0 0 30px rgba(255, 247, 200, 0.6); }
+      to   { box-shadow: 0 0 60px rgba(255, 247, 200, 1); }
+    }
+
+    /* Sao băng canvas */
+    #shootingCanvas {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      z-index: 1;
+    }
+
+    /* Hộp chữ chạy */
+    .message-box {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 600px;
+      height: 60px;
+      background: rgba(20, 20, 20, 0.6);
+      padding: 15px;
+      border-radius: 15px;
+      border: 2px solid #ffae00;
+      overflow: hidden;
+      box-shadow: 0 0 25px #ff004c, 0 0 40px #ffae00;
+      text-align: center;
+      z-index: 4;
+    }
+
+    .message-box p {
+      display: inline-block;
+      white-space: nowrap;
+      font-size: 22px;
+      font-weight: bold;
+      background: linear-gradient(90deg, #ff004c, #ffae00, #ff00ff, #00ffe0, #ff004c);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: scrollText 25s linear infinite, glowText 2s ease-in-out infinite alternate, shakeText 4s ease-in-out infinite;
+      text-shadow: 0 0 10px rgba(255, 200, 100, 0.8), 0 0 20px rgba(255, 100, 150, 0.6);
+    }
+
+    @keyframes scrollText {
+      from { transform: translateX(100%); }
+      to   { transform: translateX(-100%); }
+    }
+
+    /* Popup lời chúc */
+    #wishPopup {
+      position: fixed; top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.7);
+      display: none; justify-content: center; align-items: center;
+      z-index: 10000;
+    }
+    #wishPopup .content {
+      background: #fff; color: #333;
+      padding: 20px 30px; border-radius: 15px;
+      font-size: 20px; text-align: center;
+      max-width: 400px;
+      box-shadow: 0 0 20px gold;
+      animation: popupScale 0.5s ease-out;
+    }
+    @keyframes popupScale {
+      from { transform: scale(0.5); opacity: 0; }
+      to   { transform: scale(1); opacity: 1; }
+    }
+    #wishPopup img {
+      max-width: 250px;
+      border-radius: 12px;
+      margin-bottom: 15px;
+      box-shadow: 0 0 15px rgba(0,0,0,0.3);
+    }
+    #wishPopup button {
+      margin-top: 12px; padding: 8px 15px;
+      border: none; border-radius: 8px;
+      background: #ff9900; color: #fff;
+      cursor: pointer; font-size: 16px;
+    }
+    #wishPopup button:hover { background: #ff6600; }
+  </style>
+</head>
+<body>
+  <!-- Màn hình chờ -->
+  <div id="startScreen">😘 Chạm vào màn hình để ăn Trung Thu cùng nhau nào 🥰✨ </div>
+
+  <!-- Màn hình chính -->
+  <div id="mainScreen">
+    <audio id="backgroundMusic" src="assets/Trung Thu remix.mp3" loop></audio>
+    <canvas id="shootingCanvas"></canvas>
+    <div class="moon"></div>
+    <div class="message-box">
+      <p>🌕✨🥮🐰🌸🎉 Chúc Trung Thu vui vẻ, hạnh phúc, học giỏi & gặp nhiều may mắn 🌸🐰🌕🥮🎉💖</p>
+    </div>
+  </div>
+
+  <!-- Popup lời chúc -->
+  <div id="wishPopup">
+    <div class="content">
+      <img id="wishImg" src="" alt="wish">
+      <p id="wishText"></p>
+      <button onclick="closeWish()">Đóng</button>
+    </div>
+  </div>
+
+  <script>
+    // Danh sách lời chúc
+    const wishes = [
+      { text: "🌕 Trung Thu an lành, niềm vui trọn vẹn bên gia đình 🥮✨", img: "./assets/img-1.jpg" },
+      { text: "🐰 Chúc bạn luôn hạnh phúc, ngọt ngào như bánh Trung Thu 💖", img: "./assets/img-2.jpg" },
+      { text: "🌸 Trung Thu rực rỡ, gặp nhiều may mắn và yêu thương 🎉", img: "./assets/img-3.jpg" },
+      { text: "🥮 Tình bạn bền lâu như ánh trăng tròn đêm rằm 🌕", img: "./assets/img-4.jpg" },
+      { text: "✨ Ước mơ sẽ thành hiện thực dưới ánh trăng sáng 🌕💫", img: "./assets/img-5.jpg" },
+      { text: "🏮 Đêm rằm lung linh, tràn ngập tiếng cười và niềm vui 🎶", img: "./assets/img-6.jpg" },
+      { text: "🎉 Chúc bạn Trung Thu đoàn viên, sum vầy bên người thân 🥰", img: "./assets/img-2.jpg" },
+      { text: "💖 Trăng tròn tỏa sáng, tình cảm thêm gắn bó 🌕✨", img: "./assets/img-1.jpg" },
+      // 💝 Lời chúc cho crush
+      { text: "💖 Trung Thu này không chỉ có trăng tròn 🌕 mà còn có em luôn nghĩ về chị 🥰", img: "./assets/img-1.jpg" },
+      { text: "🥮 Chúc crush của em Trung Thu ngọt ngào như chiếc bánh chị thích 💕", img: "./assets/img-2.jpg" },
+      { text: "🌸 Ước gì đêm rằm này được cùng chị đi dạo dưới trăng… 🐰✨", img: "./assets/img-3.jpg" },
+      { text: "🌕 Trăng tròn rồi, nhưng gặp chị mới là niềm vui trọn vẹn nhất 💖", img: "./assets/img-4.jpg" },
+      { text: "✨ Trung Thu có đèn lồng, có bánh, có trăng… chỉ thiếu mỗi chị bên cạnh 🥰", img: "./assets/img-5.jpg" }
+    ];
+
+    // Khi click màn hình chờ
+    document.getElementById("startScreen").addEventListener("click", () => {
+      document.getElementById("startScreen").style.display = "none";
+      document.getElementById("mainScreen").style.display = "block";
+
+      const music = document.getElementById("backgroundMusic");
+      music.play().catch(err => console.log("Không phát được nhạc:", err));
+
+      // Tạo sao nền
+      for (let i = 0; i < 120; i++) {
+        let star = document.createElement("div");
+        star.className = "star";
+        let size = Math.random() * 2 + 1;
+        star.style.width = star.style.height = size + "px";
+        star.style.top = Math.random() * 100 + "%";
+        star.style.left = Math.random() * 100 + "%";
+        document.getElementById("mainScreen").appendChild(star);
+      }
+
+      // Sinh đèn lồng
+      function createLantern() {
+        let lantern = document.createElement("div");
+        lantern.className = "lantern";
+        lantern.style.left = Math.random() * 100 + "vw";
+        lantern.style.animationDuration = (15 + Math.random() * 15) + "s";
+        lantern.onclick = () => showWish(); // 🏮 click vào đèn lồng hiện lời chúc
+        document.getElementById("mainScreen").appendChild(lantern);
+        setTimeout(() => lantern.remove(), 30000);
+      }
+
+      setInterval(() => {
+        if (document.querySelectorAll(".lantern").length < 8) {
+          createLantern();
+        }
+      }, 3000);
+
+      // Khởi tạo sao băng
+      initShootingStars();
+    });
+
+    // Hiện popup lời chúc
+    function showWish() {
+      const wish = wishes[Math.floor(Math.random() * wishes.length)];
+      document.getElementById("wishText").innerText = wish.text;
+      document.getElementById("wishImg").src = wish.img;
+      document.getElementById("wishPopup").style.display = "flex";
+    }
+
+    // Đóng popup
+    function closeWish() {
+      document.getElementById("wishPopup").style.display = "none";
+    }
+
+    // 🌕 Click mặt trăng cũng hiện lời chúc
+    document.querySelector(".moon").addEventListener("click", showWish);
+
+    // ⭐ Hiệu ứng sao băng
+    function initShootingStars() {
+      const canvas = document.getElementById("shootingCanvas");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      class ShootingStar {
+        constructor() { this.reset(); }
+        reset() {
+          this.x = Math.random() * canvas.width * 0.5;
+          this.y = -50;
+          this.len = Math.random() * 80 + 30;
+          this.speed = Math.random() * 8 + 5;
+          this.size = 2;
+          this.angle = Math.PI / 4; // 45 độ
+        }
+        update() {
+          this.x += this.speed * Math.cos(this.angle);
+          this.y += this.speed * Math.sin(this.angle);
+          if (this.x > canvas.width || this.y > canvas.height) this.reset();
+        }
+        draw() {
+          ctx.strokeStyle = "#FFDD88";
+          ctx.lineWidth = this.size;
+          ctx.beginPath();
+          ctx.moveTo(this.x, this.y);
+          ctx.lineTo(this.x - this.len * Math.cos(this.angle),
+                     this.y - this.len * Math.sin(this.angle));
+          ctx.stroke();
+        }
+      }
+
+      let shootingStars = Array.from({ length: 5 }, () => new ShootingStar());
+
+      function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        shootingStars.forEach(s => { s.update(); s.draw(); });
+        requestAnimationFrame(animate);
+      }
+      animate();
+    }
+  </script>
+</body>
+</html>
